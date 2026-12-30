@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ສຳນັກດູດວງເຖື່ອນ</title>
+    
+</head>
+
+<body>
+   <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #f7efff;
+      --bg2: #dec4ff;
+      --purple: #8e44ad;
+      --purple-dark: #4a148c;
+      --gold: #f6c453;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #351657;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Mali', 'Prompt', system-ui, sans-serif;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(142, 68, 173, 0.3);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      to { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .scene {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      animation: fadeIn 0.35s ease;
+    }
+    .scene.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px 22px;
+      border: 2px solid #e2c5ff;
+      box-shadow: 0 18px 42px rgba(74, 20, 140, 0.16);
+    }
+
+    .title {
+      font-size: clamp(24px, 5.5vw, 36px);
+      font-weight: 700;
+      margin: 6px 0;
+      background: linear-gradient(135deg, #5e17eb, #b545d9, #ff6fb5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: #6b488f;
+      font-size: 15px;
+      margin: 0 0 18px;
+    }
+
+    .input-box {
+      width: 100%;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 2px solid #d2adff;
+      font-family: inherit;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .input-box:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 4px rgba(142, 68, 173, 0.16);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #8e44ad, #4a148c);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(74, 20, 140, 0.24);
+      transition: transform 0.15s;
+    }
+    .btn:hover:not(:disabled) { transform: scale(1.04); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-soft {
+      background: #f5ebff;
+      color: var(--purple-dark);
+      border: 2px solid #d2adff;
+      box-shadow: none;
+      margin-top: 10px;
+    }
+
+    /* แถวไพ่ 3 ใบ */
+    .spread {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .tarot-slot {
+      perspective: 900px;
+    }
+
+    .slot-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6a1b9a;
+      margin-bottom: 6px;
+    }
+
+    .tarot-card {
+      position: relative;
+      height: 270px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tarot-card.flipped {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #d6b3ff;
+    }
+
+    .face.back {
+      background: linear-gradient(155deg, #5e17eb, #9b51e0 60%, #ff85c0);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(94, 23, 235, 0.25);
+    }
+    .face.back .pattern {
+      width: 100%;
+      height: 100%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.65);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .face.front {
+      background: linear-gradient(180deg, #fffaff, #f6eaff);
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 12px 24px rgba(74, 20, 140, 0.14);
+    }
+
+    .arcana {
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      color: #8e44ad;
+      font-weight: 700;
+    }
+    .card-emoji { font-size: 46px; }
+    .card-name { font-size: 16px; font-weight: 700; color: #3d126b; }
+    .card-reading {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #5b3a7d;
+    }
+
+    /* กล่องคำอวยพรปีใหม่ */
+    .newyear-box {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #4a148c, #8e44ad, #d8439c);
+      color: #fff;
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 14px 30px rgba(74, 20, 140, 0.25);
+    }
+    .newyear-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .newyear-text {
+      font-size: 16px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .summary-list {
+      text-align: left;
+      background: #faf4ff;
+      border: 1.5px solid #e2c5ff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <main class="stage">
+    <!-- Scene 0: กรอกชื่อ -->
+    <section class="scene active" data-scene="0">
+      <div class="card">
+        <div style="font-size:62px">🃏✨</div>
+        <h1 class="title">ສຳນັກດູດວງເຖື່ອນ</h1>
+        <p class="subtitle">ເປີດໄພ່ 3 ໃບເຊັກດວງ <b>ຄວາມຮັກ • ການງານ • ເງິນທອງ</b> ກວນໆ ພ້ອມຄຳອວຍພອນສົ່ງທ້າຍປີ 💜</p>
+        <input type="text" id="playerName" class="input-box" placeholder="ພິມຊື່ກ່ອນເຂົ້າສຳນັກຂອງແມ່ໝໍນະຈ້ະ..." />
+        <br>
+        <button class="btn" onclick="startReading()">ສັບໄພ່ນະຄະ →</button>
+      </div>
+    </section>
+
+    <!-- Scene 1: เปิดไพ่ 3 ใบ -->
+    <section class="scene" data-scene="1">
+      <div class="card">
+        <h2 class="title" id="welcomeTitle">hallo ສາຍມູ!</h2>
+        <p class="subtitle" id="flipStatus">ແຕະໄພ່ໃຫ້ຄົບທັງ 3 ເພື່ອເປີດຄຳທຳນາຍ</p>
+
+        <div class="spread" id="spread"></div>
+
+        <button class="btn" id="toBlessingBtn" disabled onclick="showBlessing()">
+          ຮັບຄຳອວຍພອນປີໃຫມ່ 2027 🎆
+        </button>
+      </div>
+    </section>
+
+    <!-- Scene 2: สรุปผล + คำอวยพรปีใหม่ -->
+    <section class="scene" data-scene="2">
+      <div class="card">
+        <div style="font-size:48px">🥂✨</div>
+        <h2 class="title" id="finalTitle">ສະຫຼຸບດວງຮັບປີໃໝ່</h2>
+
+        <div class="summary-list" id="summaryList"></div>
+
+        <div class="newyear-box">
+          <div class="newyear-badge">🎊 Happy New Year 2027</div>
+          <p class="newyear-text" id="newYearWish"></p>
+        </div>
+
+        <button class="btn" onclick="copySummary()">📋 ຄັດລອກຜົນສົ່ງໃຫ້ພີ່ແນ່ນະຄະ</button>
+        <br>
+        <button class="btn btn-soft" onclick="resetGame()">🔁 ສັບໄພ່ໃໝ່ອະເກນນ</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ดาวลอยพื้นหลัง
+    const starsEl = document.getElementById('stars');
+    const glyphs = ['✦', '✧', '🌙', '💜', '✨'];
+    for (let i = 0; i < 24; i++) {
+      const el = document.createElement('div');
+      el.className = 'star';
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.left = Math.random() * 100 + '%';
+      el.style.fontSize = (14 + Math.random() * 16) + 'px';
+      el.style.animationDuration = (7 + Math.random() * 8) + 's';
+      el.style.animationDelay = Math.random() * 5 + 's';
+      starsEl.appendChild(el);
+    }
+
+    const deck = {
+      love: [
+        { name: 'The Lovers (ໂໝດຊານົມ)', emoji: '💘', text: 'ຄົນລົມມີແວວພໍ້ວໍ້ມາ ແຕ່ຖ້າຍູຍັງຕອບແຊັດເຂົາຊ້າ 9 ຊົ່ວໂມງ ລະວັງໝາຄາບໄປແດກ' },
+        { name: 'The Moon (ໂໝດແອບເສືອກ ເອີ້ຍຍ ແອບສ່ອງ)', emoji: '🌙', text: 'ມີຄົນແອບຄິດຮອດ ແຕ່ມຸງຈະເຂີນຈົນບໍ່ກ້າທັກເຂົາບໍ່ໄດ້ປ່ະ' },
+        { name: 'The Sun (ໂໝດສວຍສັບບລາບ)', emoji: '☀️', text: 'ສະເໜ່ດາເມຈຮຸນແຮງຫຼາຍ ປີນີ້ບໍ່ມີເຫງົາ ຖ້າບໍ່ຕິດວ່າຍັງບໍ່ລືມຄົນເກົ່າ🥹' }
+      ],
+      work: [
+        { name: 'The Chariot (ໂໝດໄຟລົນກົ້ນ)', emoji: '🚀', text: 'ເປັນງານເປັນການ ທຳງານໄວ ໂດຍສະເພາະຊ່ວງ 1 ຊົ່ວໂມງກ່ອນເດດລາຍ556545' },
+        { name: 'The Hermit (ໂໝດພີ່ຂໍຢູ່ງຽບໆ)', emoji: '🕯️', text: 'ເປັນຄົນທີ່ເໝືອນຈະໂຟກັສກັບງານນະ ແຕ່ກະແຄ່ເໝືອນ ' },
+        { name: 'Strength (ໂໝດເດິະແບກຫຼັງຫັກ)', emoji: '👑', text: 'ພະລັງໃຈມາພ້ອມເກີນຕ້ານ ບັນຫາມາກໍ້ໄມ່ຫວັ່ນ (ແຖມຂີ້ຈົ່ມອີ້ກກ)' }
+      ],
+      money: [
+        { name: 'Wheel of Fortune (ໂໝດລຸ້ນລະທຶກ)', emoji: '🎡', text: 'ເງິນເຂົ້າປຶບອອກປັບ ເໝືອນແຄ່ມາທັກທາຍບັນຊີເສີຍໆ ' },
+        { name: 'Ace of Pentacles (ໂໝດຮັບຊັບ)', emoji: '💎', text: 'ມີເກນໄດ້ໂຊກຫຼືຂອງຟຣີເລັກໆນ້ອຍໆ ແນະນຳສີມ້ວງຈະຊ່ວຍເພີ່ມດາເມຈ' },
+        { name: 'Temperance (ໂໝດຫັກຫ້າມໃຈ)', emoji: '⚖️', text: 'ປີນີ້ຕ້ອງຮູ້ຈັກຫັກຫ້າມໃຈບໍ່ໃຫ້ເງິນອອກບ້າງນະ ສົງສານບັນຊີມັນສິຮ້າງແລ້ວ' }
+      ]
+    };
+
+    const categories = [
+      { key: 'love', label: '💘 ຄວາມຮັກ' },
+      { key: 'work', label: '💼 ການງານ' },
+      { key: 'money', label: '💰 ການເງິນ' }
+    ];
+
+    const newYearWishes = [
+      ' happy new year 2027 🎊🎉 {name}! ອີ່ຫຍັງທີ່ມັນບໍ່ດີ ກໍ້ທິ້ງມັນໄປກັບປີເກົ່າ (ລວມຄົນເກົ່າດ້ວຍນະຈະ) 💜✨',
+      'Happy New Year 2027  {name} 🥂 ຂໍໃຫ້ປີ 2027 ສົມຫວັງໃນທຸກເລື່ອງ ຂໍໃຫ້ຖືກເລກ 800 ລ້ານ 😘😘'
+     
+    ];
+
+    let playerName = 'ມາຍເຟຮນ';
+    let drawnCards = {};
+    let flippedCount = 0;
+
+    function goScene(index) {
+      document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.scene[data-scene="${index}"]`).classList.add('active');
+    }
+
+    function startReading() {
+      const input = document.getElementById('playerName').value.trim();
+      playerName = input || 'ມາຍເຟຮນ';
+      document.getElementById('welcomeTitle').textContent = `ໄພ່ຂອງ ${playerName} 💜`;
+      buildSpread();
+      goScene(1);
+    }
+
+    function buildSpread() {
+      const spread = document.getElementById('spread');
+      spread.innerHTML = '';
+      drawnCards = {};
+      flippedCount = 0;
+      document.getElementById('toBlessingBtn').disabled = true;
+      document.getElementById('flipStatus').textContent = 'ແຕະໄພ່ໃຫ້ຄົບທັງ 3 ເພື່ອເປີດຄຳທຳນາຍ';
+
+      categories.forEach(cat => {
+        const pool = deck[cat.key];
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        drawnCards[cat.key] = { label: cat.label, ...picked };
+
+        const slot = document.createElement('div');
+        slot.className = 'tarot-slot';
+        slot.innerHTML = `
+          <div class="slot-label">${cat.label}</div>
+          <div class="tarot-card" onclick="flipCard(this)">
+            <div class="face back">
+              <div class="pattern">
+                <div style="font-size:34px">🔮</div>
+                <div style="font-size:13px; font-weight:700;">ແຕະເພື່ອເປີດໄພ່</div>
+              </div>
+            </div>
+            <div class="face front">
+              <div class="arcana">TAROT 2027</div>
+              <div class="card-emoji">${picked.emoji}</div>
+              <div class="card-name">${picked.name}</div>
+              <div class="card-reading">${picked.text}</div>
+            </div>
+          </div>
+        `;
+        spread.appendChild(slot);
+      });
+    }
+
+    function flipCard(cardEl) {
+      if (cardEl.classList.contains('flipped')) return;
+      cardEl.classList.add('flipped');
+      flippedCount++;
+
+      if (flippedCount < 3) {
+        document.getElementById('flipStatus').textContent = `ເປີດແລ້ວ ${flippedCount}/3 ໃບ — ໄປກັນຕໍ່!`;
+      } else {
+        document.getElementById('flipStatus').textContent = 'ເປີດຄົບທັງ 3 ໃບແລ້ວ! ພ້ອມແຣ້ວຫຼືຍັງທີ່ຈະຮັບຄຳອວຍພອນປີໃໝ່ ✨';
+        document.getElementById('toBlessingBtn').disabled = false;
+      }
+    }
+
+    function showBlessing() {
+      document.getElementById('finalTitle').textContent = `ດວງປີໃໝ່ຂອງງງ ${playerName}`;
+
+      const listHtml = categories.map(cat => {
+        const c = drawnCards[cat.key];
+        return `<div><b>${cat.label}:</b> ${c.emoji} ${c.name} — ${c.text}</div>`;
+      }).join('');
+      document.getElementById('summaryList').innerHTML = listHtml;
+
+      const wishTemplate = newYearWishes[Math.floor(Math.random() * newYearWishes.length)];
+      document.getElementById('newYearWish').textContent = wishTemplate.replace('{name}', playerName);
+
+      // เก็บประวัติไว้ในเครื่องด้วย
+      const key = 'tarot_2027_history';
+      const history = JSON.parse(localStorage.getItem(key) || '[]');
+      history.unshift({
+        name: playerName,
+        time: new Date().toLocaleString('th-TH'),
+        cards: drawnCards
+      });
+      localStorage.setItem(key, JSON.stringify(history));
+
+      goScene(2);
+    }
+
+    function buildPlainSummary() {
+      const lines = [
+        `🔮 ຜົນການທຳນາຍ 2027 ຂອງ ${playerName}`,
+        ...categories.map(cat => {
+          const c = drawnCards[cat.key];
+          return `- ${cat.label}: ${c.name} (${c.text})`;
+        }),
+        `🥂 ຄຳອວຍພອນ: ${document.getElementById('newYearWish').textContent}`
+      ];
+      return lines.join('\n');
+    }
+
+    function copySummary() {
+      const text = buildPlainSummary();
+      navigator.clipboard?.writeText(text);
+      alert('ຄັດລອກຜົນແຣ້ວ! ສົ່ງໃຫ້ຄົນສວຍດູໜ່ອຍນະະ 😘😘');
+    }
+
+    function resetGame() {
+      goScene(0);
+    }
+  </script>
+</body>
+</html>
